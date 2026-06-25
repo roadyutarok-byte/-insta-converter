@@ -1,4 +1,4 @@
-﻿import { useRef, useState } from "react";
+﻿import { useRef, useState, useEffect } from "react";
 
 const SIZES = [
   { label: "1080 × 1350（縦長・推奨）", w: 1080, h: 1350 },
@@ -27,28 +27,27 @@ export default function App() {
     reader.readAsDataURL(file);
   };
 
-  const render = (img, size, pad, bg) => {
-    const { w, h } = size;
+  useEffect(() => {
+    if (!image || !srcRef.current || !dstRef.current) return;
+    const { w, h } = SIZES[sizeIdx];
     const sc = srcRef.current;
     const maxP = 200;
     sc.width = maxP;
-    sc.height = Math.round(maxP * (img.height / img.width));
-    sc.getContext("2d").drawImage(img, 0, 0, sc.width, sc.height);
+    sc.height = Math.round(maxP * (image.height / image.width));
+    sc.getContext("2d").drawImage(image, 0, 0, sc.width, sc.height);
     const dc = dstRef.current;
     dc.width = w; dc.height = h;
     const ctx = dc.getContext("2d");
-    ctx.fillStyle = bg;
+    ctx.fillStyle = bgColor;
     ctx.fillRect(0, 0, w, h);
-    const padX = Math.round(w * pad), padY = Math.round(h * pad);
+    const padX = Math.round(w * padding), padY = Math.round(h * padding);
     const availW = w - padX * 2, availH = h - padY * 2;
-    const ir = img.width / img.height, br = availW / availH;
+    const ir = image.width / image.height, br = availW / availH;
     let dw, dh;
     if (ir > br) { dw = availW; dh = Math.round(availW / ir); }
     else { dh = availH; dw = Math.round(availH * ir); }
-    ctx.drawImage(img, Math.round((w - dw) / 2), Math.round((h - dh) / 2), dw, dh);
-  };
-
-  if (image) render(image, SIZES[sizeIdx], padding, bgColor);
+    ctx.drawImage(image, Math.round((w - dw) / 2), Math.round((h - dh) / 2), dw, dh);
+  }, [image, sizeIdx, padding, bgColor]);
 
   const download = () => {
     const { w, h } = SIZES[sizeIdx];
